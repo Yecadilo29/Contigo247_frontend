@@ -1,0 +1,26 @@
+# Configuración de pnpm (pnpm 11 ya NO lee la clave "pnpm" de package.json ni los ajustes de .npmrc).
+# Este archivo hace que frontend/ sea su propio proyecto pnpm, independiente del backend.
+
+# Paquetes con scripts de instalación que SÍ se permiten (binarios nativos)
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+
+# Si aparece otro paquete con scripts sin revisar, solo avisa en lugar de abortar la instalación
+strictDepBuilds: false
+
+# Antes: .npmrc (engine-strict / auto-install-peers)
+engineStrict: true
+autoInstallPeers: true
+
+# `pnpm run dev` NO debe lanzar una instalación por su cuenta (con internet inestable dejaba
+# node_modules a medias). La instalación se hace explícitamente con `pnpm install`.
+verifyDepsBeforeRun: false
+
+# Redes lentas o con DNS inestable: más reintentos y más tiempo por petición
+fetchRetries: 8
+fetchRetryMintimeout: 5000
+fetchRetryMaxtimeout: 60000
+fetchTimeout: 180000
+networkConcurrency: 8

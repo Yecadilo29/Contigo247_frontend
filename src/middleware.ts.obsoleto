@@ -1,0 +1,34 @@
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+
+const PUBLIC_PATHS = ['/login', '/register', '/forgot-password', '/reset-password'];
+
+export function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  const isPublicPath = PUBLIC_PATHS.some((p) => pathname.startsWith(p));
+
+  // Non-secret session marker set by the client after login (see lib/api.ts).
+  // The real refresh cookie is HttpOnly and scoped to /api/v1/auth, so it is never
+  // sent to frontend routes. This is only a UX redirect: all authorization is
+  // enforced by the API, and a stale marker is cleared by the dashboard layout.
+  const hasSession = request.cookies.get('contigo_session')?.value === '1';
+
+  if (!isPublicPath && !hasSession) {
+    const loginUrl = new URL('/login', request.url);
+    loginUrl.searchParams.set('from', pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  if (isPublicPath && hasSession) {
+    return NextResponse.redirect(new URL('/dashboard', request.url));
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: [
+    '/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|gif|webp|svg)).*)',
+  ],
+};
